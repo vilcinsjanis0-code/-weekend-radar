@@ -9,13 +9,13 @@ export const localActivities = [
     name: 'Vērmanes Garden', city: 'Riga', vibe: 'nature', tag: 'Public park', free: true,
     desc: 'Take a quiet walk through a park in central Riga.',
     why: 'An outdoor idea for a flexible weekend. Check the city guide for visitor information.',
-    link: 'https://www.liveriga.com/en/visit/what-to-see/riga-sustainability-guide'
+    link: 'https://www.liveriga.com/en/visit/what-to-see/sightseeing/parks-and-gardens/vermanes-garden-park'
   },
   {
     id: 'local-riga-lucavsala', name: 'Lucavsala', city: 'Riga', vibe: 'nature', tag: 'Outdoors', free: true,
     desc: 'Spend some time outdoors on a Daugava island within Riga.',
     why: 'Look for the public recreation area in the city guide. Check local conditions before heading out.',
-    link: 'https://www.liveriga.com/en/visit/what-to-see/riga-sustainability-guide'
+    link: 'https://www.liveriga.com/en/visit/what-to-see/sightseeing/parks-and-gardens/lucavsala-island'
   },
   {
     id: 'local-riga-central-market', name: 'Riga Central Market', city: 'Riga', vibe: 'food', tag: 'Food market',
