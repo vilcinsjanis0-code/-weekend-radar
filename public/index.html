@@ -14,8 +14,9 @@
 <body><main class="shell">
 <header class="top"><div class="topline"><div class="brand">WEEKEND <span>RADAR</span></div><div class="avatar">BALTICS · BETA</div></div><section class="hero"><div class="eyebrow">Less scrolling. More living.</div><h1>Your next escape<br>is closer than you think.</h1><p>Hand-picked European weekend ideas matched to your budget, starting city and kind of escape.</p></section>
 <form class="searchbox" id="search">
+<div class="chips" id="modes" role="group" aria-label="Weekend mode"><button type="button" class="chip active" data-mode="escape" aria-pressed="true">City Escape</button><button type="button" class="chip" data-mode="local" aria-pressed="false">Local Weekend</button></div>
 <div class="fields">
-<div class="field"><label for="origin">Starting from</label><select id="origin" name="origin"><option>Riga</option><option>Tallinn</option><option>Vilnius</option></select></div>
+<div class="field"><label for="origin">Departing from</label><select id="origin" name="origin"><option>Riga</option><option>Tallinn</option><option>Vilnius</option></select></div>
 <div class="field"><label for="budget">Total budget / person</label><select id="budget" name="budget"><option value="150">Up to €150</option><option value="300">Up to €300</option><option value="400" selected>Up to €400</option><option value="600">Up to €600</option><option value="1000">Up to €1,000</option></select></div>
 <div class="field"><label for="when">When</label><select id="when" name="when"><option value="soon">Next weekend</option><option value="month">This month</option><option value="flex">I'm flexible</option></select></div>
 <div class="field"><label for="vibe">Your mood</label><select id="vibe" name="vibe"><option value="any">Surprise Me</option><option value="sun">Sun &amp; Sea</option><option value="city">City Breaks</option><option value="food">Food &amp; Culture</option><option value="nature">Nature &amp; Adventure</option></select></div>

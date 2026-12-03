@@ -4,10 +4,11 @@ import {and, eq} from 'drizzle-orm';
 import {drizzle} from 'drizzle-orm/netlify-db';
 import {favorites} from '../../db/schema.ts';
 import {trips} from '../../public/destinations.mjs';
+import {localActivities} from '../../public/local-activities.mjs';
 
 export const config = {path: '/api/favorites'};
 
-const allowedIds = new Set(trips.map(trip => trip.id));
+const allowedIds = new Set([...trips, ...localActivities].map(listing => listing.id));
 const cookieName = 'weekend_radar_visitor';
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 let db;

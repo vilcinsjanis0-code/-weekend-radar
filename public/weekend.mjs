@@ -1,4 +1,5 @@
 import {findTrips, trips} from './destinations.mjs';
+import {findLocalActivities, localActivities, localMoods} from './local-activities.mjs';
 
 const search = document.getElementById('search');
 const results = document.getElementById('results');
@@ -8,9 +9,28 @@ const chips = document.getElementById('chips');
 const grid = document.getElementById('grid');
 const empty = document.getElementById('empty');
 const toast = document.getElementById('toast');
+const modes = document.getElementById('modes');
+const allChip = chips.querySelector('[data-filter="any"]');
 const savedChip = chips.querySelector('[data-filter="saved"]');
+const escapeChips = [...chips.children].filter(chip => chip !== allChip && chip !== savedChip);
+const localChips = localMoods.slice(1).map(([value, label]) => {
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'chip';
+  chip.dataset.filter = value;
+  chip.textContent = label;
+  return chip;
+});
+const filterNames = ['origin', 'budget', 'when', 'vibe'];
+const escapeOptions = Object.fromEntries(filterNames.map(name =>
+  [name, Array.from(search.elements[name].options, option => [option.value, option.textContent])]));
+const localOptions = {...escapeOptions, origin: [['Riga', 'Riga']], budget: [['any', 'Any budget'], ['0', 'Free admission']], vibe: localMoods};
+const remembered = {escape: selectedFilters(), local: {origin: 'Riga', budget: 'any', when: 'soon', vibe: 'any'}};
+const listings = [...trips, ...localActivities];
+const dateLabel = new Intl.DateTimeFormat('en-GB', {timeZone: 'UTC', dateStyle: 'medium'});
 const favorites = new Set();
 const api = '/api/favorites';
+let mode = 'escape';
 let applied = null;
 let viewingSaved = false;
 let favoritesRequest;
@@ -20,32 +40,65 @@ let saving = false;
 let toastTimer;
 
 function selectedFilters() {
-  const values = new FormData(search);
-  return {
-    origin: values.get('origin'),
-    budget: Number(values.get('budget')),
-    when: values.get('when'),
-    vibe: values.get('vibe')
-  };
+  return Object.fromEntries(filterNames.map(name => [name, search.elements[name].value]));
 }
 
-function renderCard(trip, [min, max]) {
+function configureMode(next, overrides = {}) {
+  mode = next;
+  const local = mode === 'local';
+  const options = local ? localOptions : escapeOptions;
+  for (const name of filterNames) {
+    const select = search.elements[name];
+    select.replaceChildren(...options[name].map(([value, label]) => new Option(label, value)));
+    const override = overrides[name];
+    select.value = options[name].some(([value]) => value === override) ? override : remembered[mode][name];
+  }
+  search.querySelector('label[for="origin"]').textContent = local ? 'Spending the weekend in' : 'Departing from';
+  search.querySelector('label[for="budget"]').textContent = local ? 'Budget' : 'Total budget / person';
+  allChip.textContent = local ? 'All ideas' : 'All escapes';
+  chips.setAttribute('aria-label', local ? 'Show local ideas' : 'Show escapes');
+  chips.replaceChildren(allChip, savedChip, ...(local ? localChips : escapeChips));
+  for (const button of modes.querySelectorAll('[data-mode]')) {
+    const active = button.dataset.mode === mode;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+}
+
+function applyFilters() {
+  applied = selectedFilters();
+  viewingSaved = false;
+  const url = new URL(location.href);
+  url.searchParams.set('mode', mode);
+  for (const name of filterNames) url.searchParams.set(name, applied[name]);
+  history.replaceState(history.state, '', url);
+  render();
+}
+
+function renderCard(trip, range) {
+  const local = !trip.routes;
+  const locationLabel = local ? trip.city : `${trip.country} · ${trip.duration}`;
+  const cost = local ? (trip.free ? 'Free' : 'Check listing') : `€${range[0]}–${range[1]}`;
+  const photo = trip.img ? ` style="background-image:url('${trip.img}')"` : '';
+  const dates = trip.dates ? `<p class="detailcopy">Listed dates: ${trip.dates.map(date => dateLabel.format(new Date(date))).join(', ')}</p>` : '';
+  const actions = local ? `<a class="stay" href="${trip.link}" target="_blank" rel="noopener">Check details ↗</a>` :
+    `<a class="stay" href="${trip.stay}" target="_blank" rel="noopener">Find stays ↗</a><a class="things" href="${trip.things}" target="_blank" rel="noopener">Things to do ↗</a>`;
   return `<article class="trip">
     <div class="trip-summary">
-      <div class="photo" style="background-image:url('${trip.img}')">
+      <div class="photo"${photo}>
         <span class="tag">${trip.tag}</span>
         <button type="button" class="heart" aria-label="Favorite ${trip.name}" data-save="${trip.id}"></button>
       </div>
       <div class="tripbody">
-        <h3>${trip.name}</h3><div class="country">${trip.country} · ${trip.duration}</div>
+        <h3>${trip.name}</h3><div class="country">${locationLabel}</div>
         <p class="desc">${trip.desc}</p>
-        <div class="meta"><span>Est. per person</span><span class="price">€${min}–${max}</span></div>
-        <button type="button" class="more" data-more aria-label="Explore ${trip.name}" aria-expanded="false" aria-controls="d-${trip.id}">Explore this escape +</button>
+        <div class="meta"><span>${local ? 'Admission' : 'Est. per person'}</span><span class="price">${cost}</span></div>
+        <button type="button" class="more" data-more="${local ? 'idea' : 'escape'}" aria-label="Explore ${trip.name}" aria-expanded="false" aria-controls="d-${trip.id}">Explore this ${local ? 'idea' : 'escape'} +</button>
       </div>
     </div>
     <div class="details" id="d-${trip.id}" hidden>
       <p class="detailcopy">${trip.why}</p>
-      <div class="actions"><a class="stay" href="${trip.stay}" target="_blank" rel="noopener">Find stays ↗</a><a class="things" href="${trip.things}" target="_blank" rel="noopener">Things to do ↗</a></div>
+      ${dates}<div class="actions">${actions}</div>
     </div>
   </article>`;
 }
@@ -68,19 +121,24 @@ function render() {
   }
 
   const filters = viewingSaved ? null : applied;
-  const shown = viewingSaved ? trips.filter(trip => favorites.has(trip.id)) : filters ? findTrips(filters) : trips;
-  resultTitle.textContent = viewingSaved ? 'Your favorite escapes' : filters ? `Escapes from ${filters.origin}` : 'Escapes worth the trip';
+  const local = mode === 'local';
+  const shown = viewingSaved ? listings.filter(listing => favorites.has(listing.id)) :
+    local ? findLocalActivities(filters) : filters ? findTrips({...filters, budget: Number(filters.budget)}) : trips;
+  resultTitle.textContent = viewingSaved ? 'Your favorites' : local ? `Things to do in ${filters.origin}` :
+    filters ? `Escapes from ${filters.origin}` : 'Escapes worth the trip';
   count.textContent = viewingSaved && !favoritesLoaded ? '' : `${shown.length} ${viewingSaved ? 'saved' : filters ? 'matching' : 'curated'} ${shown.length === 1 ? 'idea' : 'ideas'}`;
-  grid.innerHTML = shown.map(trip => renderCard(trip, filters ? trip.routes[filters.origin] : Object.values(trip.routes)[0])).join('');
+  grid.innerHTML = shown.map(trip => renderCard(trip, trip.routes && (filters ? trip.routes[filters.origin] : Object.values(trip.routes)[0]))).join('');
   updateHearts();
   empty.hidden = shown.length !== 0;
-  empty.textContent = shown.length ? '' : viewingSaved ? savedMessage() : 'No escapes match this combination yet. Try a higher budget, flexible dates, a different mood, or another starting city.';
+  empty.textContent = shown.length ? '' : viewingSaved ? savedMessage() : local ?
+    'No local ideas match yet. Try any budget, flexible dates, or another mood.' :
+    'No escapes match this combination yet. Try a higher budget, flexible dates, a different mood, or another starting city.';
 }
 
 function savedMessage() {
   if (favoritesError) return 'Favorites couldn’t load. Select Favorites again to retry.';
-  if (!favoritesLoaded) return 'Loading your favorite escapes…';
-  return 'No favorites yet. Tap a heart on an escape to save it here.';
+  if (!favoritesLoaded) return 'Loading your favorites…';
+  return 'No favorites yet. Tap a heart on any idea to save it here.';
 }
 
 function notify(message) {
@@ -143,11 +201,17 @@ async function toggleFavorite(button) {
   }
 }
 
+modes.addEventListener('click', event => {
+  const button = event.target.closest('[data-mode]');
+  if (!button || (button.dataset.mode === mode && !viewingSaved)) return;
+  remembered[mode] = selectedFilters();
+  configureMode(button.dataset.mode);
+  applyFilters();
+});
+
 search.addEventListener('submit', event => {
   event.preventDefault();
-  applied = selectedFilters();
-  viewingSaved = false;
-  render();
+  applyFilters();
   resultTitle.focus({preventScroll: true});
   results.scrollIntoView({block: 'start'});
 });
@@ -159,11 +223,11 @@ chips.addEventListener('click', event => {
   viewingSaved = filter === 'saved';
   if (viewingSaved) {
     void loadFavorites();
+    render();
   } else {
     search.elements.vibe.value = filter;
-    applied = selectedFilters();
+    applyFilters();
   }
-  render();
 });
 
 grid.addEventListener('click', event => {
@@ -179,7 +243,7 @@ grid.addEventListener('click', event => {
   details.hidden = !expanded;
   details.classList.toggle('open', expanded);
   more.setAttribute('aria-expanded', String(expanded));
-  more.textContent = expanded ? 'Show less −' : 'Explore this escape +';
+  more.textContent = expanded ? 'Show less −' : `Explore this ${more.dataset.more} +`;
   const destination = more.closest('.trip').querySelector('h3').textContent;
   more.setAttribute('aria-label', expanded ? `Show less about ${destination}` : `Explore ${destination}`);
 });
@@ -195,6 +259,12 @@ function initializeTelegram() {
   } catch {}
 }
 
+const savedSearch = new URLSearchParams(location.search);
+const savedMode = savedSearch.get('mode');
+if (Object.hasOwn(remembered, savedMode)) {
+  configureMode(savedMode, Object.fromEntries(savedSearch));
+  applied = selectedFilters();
+}
 render();
 void loadFavorites();
 if (window.Telegram?.WebApp) initializeTelegram();
