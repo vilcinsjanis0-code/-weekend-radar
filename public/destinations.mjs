@@ -23,10 +23,9 @@ function searchWeekends(when, today) {
 export function findTrips({origin, budget, when, vibe}, today = new Date()) {
   const weekends = when === 'flex' ? null : searchWeekends(when, today);
   return trips.filter(trip => {
-    const route = trip.routes[origin];
-    if (!route || (vibe !== 'any' && trip.vibe !== vibe)) return false;
-    const [min, , leadDays] = route;
-    return min <= budget && (!weekends || weekends.some(({month, days}) =>
+    if (!Object.hasOwn(trip.routes, origin) || (vibe !== 'any' && trip.vibe !== vibe)) return false;
+    const [, max, leadDays = 0] = trip.routes[origin];
+    return max <= budget && (!weekends || weekends.some(({month, days}) =>
       days >= leadDays && (!trip.months || trip.months.includes(month))));
   });
 }

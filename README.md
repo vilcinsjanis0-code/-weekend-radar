@@ -13,7 +13,7 @@ A mobile-first, Telegram-compatible prototype for curated weekend escapes from R
 ## Important limitations
 - This is a front-end MVP/prototype, not a deployed Telegram bot or production booking engine.
 - No live airfare, hotel pricing, availability, account system, analytics or affiliate tracking is connected.
-- Search uses curated routes, budget ranges, suggested seasons and planning lead times. Budget filters use the low end of each range; weekend presets use upcoming Friday start dates. These are not live quotes, schedules, or availability.
+- Search uses curated routes, budget ranges, suggested seasons and planning lead times. A trip matches the budget only if the high end of its route's estimated total cost per person fits; weekend presets use upcoming Friday start dates. These are not live quotes, schedules, or availability.
 - Booking/GetYourGuide links are ordinary search links, not affiliate links. Apply and receive partner approval before adding tracking IDs.
 - The current prototype uses curated sample destinations; do not present it as live personalized travel search.
 

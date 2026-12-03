@@ -29,8 +29,7 @@ function selectedFilters() {
   };
 }
 
-function renderCard(trip) {
-  const [min, max] = (viewingSaved ? null : trip.routes[applied?.origin]) || trip.routes.Riga;
+function renderCard(trip, [min, max]) {
   return `<article class="trip">
     <div class="trip-summary">
       <div class="photo" style="background-image:url('${trip.img}')">
@@ -68,13 +67,14 @@ function render() {
     chip.setAttribute('aria-pressed', String(pressed));
   }
 
-  const shown = viewingSaved ? trips.filter(trip => favorites.has(trip.id)) : applied ? findTrips(applied) : trips;
-  resultTitle.textContent = viewingSaved ? 'Your favorite escapes' : applied ? `${applied.origin} weekend inspiration` : 'Escapes worth the trip';
-  count.textContent = viewingSaved && !favoritesLoaded ? '' : `${shown.length} ${viewingSaved ? 'saved' : applied ? 'matching' : 'curated'} ${shown.length === 1 ? 'idea' : 'ideas'}`;
-  grid.innerHTML = shown.map(renderCard).join('');
+  const filters = viewingSaved ? null : applied;
+  const shown = viewingSaved ? trips.filter(trip => favorites.has(trip.id)) : filters ? findTrips(filters) : trips;
+  resultTitle.textContent = viewingSaved ? 'Your favorite escapes' : filters ? `Escapes from ${filters.origin}` : 'Escapes worth the trip';
+  count.textContent = viewingSaved && !favoritesLoaded ? '' : `${shown.length} ${viewingSaved ? 'saved' : filters ? 'matching' : 'curated'} ${shown.length === 1 ? 'idea' : 'ideas'}`;
+  grid.innerHTML = shown.map(trip => renderCard(trip, filters ? trip.routes[filters.origin] : Object.values(trip.routes)[0])).join('');
   updateHearts();
   empty.hidden = shown.length !== 0;
-  empty.textContent = shown.length ? '' : viewingSaved ? savedMessage() : 'No escapes match this combination yet. Try a higher budget, flexible dates, or a different mood.';
+  empty.textContent = shown.length ? '' : viewingSaved ? savedMessage() : 'No escapes match this combination yet. Try a higher budget, flexible dates, a different mood, or another starting city.';
 }
 
 function savedMessage() {
@@ -161,7 +161,7 @@ chips.addEventListener('click', event => {
     void loadFavorites();
   } else {
     search.elements.vibe.value = filter;
-    applied = {...(applied || selectedFilters()), vibe: filter};
+    applied = selectedFilters();
   }
   render();
 });
