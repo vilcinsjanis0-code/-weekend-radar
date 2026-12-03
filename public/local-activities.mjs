@@ -3,7 +3,7 @@ export const localMoods = [
   ['nature', 'Parks & Outdoors'], ['events', 'Events']
 ];
 
-export const localActivities = [
+const rigaActivities = [
   {
     id: 'local-riga-vermanes',
     name: 'Vērmanes Garden', city: 'Riga', vibe: 'nature', tag: 'Public park', free: true,
@@ -43,14 +43,43 @@ export const localActivities = [
   }
 ];
 
-const rigaDate = new Intl.DateTimeFormat('en', {timeZone: 'Europe/Riga', year: 'numeric', month: '2-digit', day: '2-digit'});
+const localLocations = [
+  {
+    id: 'lv', name: 'Latvia', kind: 'country', timeZone: 'Europe/Riga', selectable: false,
+    children: [
+      {id: 'Riga', name: 'Riga', kind: 'city', activities: rigaActivities}
+    ]
+  }
+];
+
+const locationsById = new Map();
+
+function indexLocation(location, inheritedTimeZone) {
+  const {id, name, timeZone = inheritedTimeZone, selectable = true, activities = [], children = []} = location;
+  const entry = {name, timeZone, selectable, activities};
+  locationsById.set(id, entry);
+  entry.activities = activities.concat(children.flatMap(child => indexLocation(child, timeZone).activities));
+  return entry;
+}
+
+export const localActivities = localLocations.flatMap(location => indexLocation(location).activities);
+export const localLocationOptions = [...locationsById]
+  .filter(([, location]) => location.selectable)
+  .map(([id, location]) => [id, location.name]);
+
+export function getLocalLocation(id) {
+  return locationsById.get(id);
+}
 
 function dateKey(date) {
   return date.toISOString().slice(0, 10);
 }
 
 export function findLocalActivities({origin, budget, when, vibe}, now = new Date()) {
-  const {year, month, day} = Object.fromEntries(rigaDate.formatToParts(now).map(part => [part.type, part.value]));
+  const location = getLocalLocation(origin);
+  if (!location?.activities.length) return [];
+  const localDate = new Intl.DateTimeFormat('en', {timeZone: location.timeZone, year: 'numeric', month: '2-digit', day: '2-digit'});
+  const {year, month, day} = Object.fromEntries(localDate.formatToParts(now).map(part => [part.type, part.value]));
   const today = new Date(`${year}-${month}-${day}T00:00:00Z`);
   const firstFriday = new Date(today);
   firstFriday.setUTCDate(today.getUTCDate() + (5 - today.getUTCDay() + 7) % 7);
@@ -60,8 +89,8 @@ export function findLocalActivities({origin, budget, when, vibe}, now = new Date
   const fridayKey = dateKey(firstFriday);
   const sundayKey = dateKey(sunday);
 
-  return localActivities.filter(activity => {
-    if (activity.city !== origin || (vibe !== 'any' && activity.vibe !== vibe)) return false;
+  return location.activities.filter(activity => {
+    if (vibe !== 'any' && activity.vibe !== vibe) return false;
     if (budget === '0' && !activity.free) return false;
     if (!activity.dates) return true;
     return activity.dates.some(date => {

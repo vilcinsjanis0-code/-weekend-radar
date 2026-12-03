@@ -1,5 +1,5 @@
 import {findTrips, trips} from './destinations.mjs';
-import {findLocalActivities, localActivities, localMoods} from './local-activities.mjs';
+import {findLocalActivities, getLocalLocation, localActivities, localLocationOptions, localMoods} from './local-activities.mjs';
 
 const search = document.getElementById('search');
 const results = document.getElementById('results');
@@ -24,8 +24,8 @@ const localChips = localMoods.slice(1).map(([value, label]) => {
 const filterNames = ['origin', 'budget', 'when', 'vibe'];
 const escapeOptions = Object.fromEntries(filterNames.map(name =>
   [name, Array.from(search.elements[name].options, option => [option.value, option.textContent])]));
-const localOptions = {...escapeOptions, origin: [['Riga', 'Riga']], budget: [['any', 'Any budget'], ['0', 'Free admission']], vibe: localMoods};
-const remembered = {escape: selectedFilters(), local: {origin: 'Riga', budget: 'any', when: 'soon', vibe: 'any'}};
+const localOptions = {...escapeOptions, origin: localLocationOptions, budget: [['any', 'Any budget'], ['0', 'Free admission']], vibe: localMoods};
+const remembered = {escape: selectedFilters(), local: {origin: localLocationOptions[0]?.[0] ?? '', budget: 'any', when: 'soon', vibe: 'any'}};
 const listings = [...trips, ...localActivities];
 const dateLabel = new Intl.DateTimeFormat('en-GB', {timeZone: 'UTC', dateStyle: 'medium'});
 const favorites = new Set();
@@ -122,16 +122,18 @@ function render() {
 
   const filters = viewingSaved ? null : applied;
   const local = mode === 'local';
+  const localLocation = local && filters ? getLocalLocation(filters.origin) : null;
   const shown = viewingSaved ? listings.filter(listing => favorites.has(listing.id)) :
     local ? findLocalActivities(filters) : filters ? findTrips({...filters, budget: Number(filters.budget)}) : trips;
-  resultTitle.textContent = viewingSaved ? 'Your favorites' : local ? `Things to do in ${filters.origin}` :
+  resultTitle.textContent = viewingSaved ? 'Your favorites' : localLocation ? `Things to do in ${localLocation.name}` : local ? 'Local Weekend' :
     filters ? `Escapes from ${filters.origin}` : 'Escapes worth the trip';
   count.textContent = viewingSaved && !favoritesLoaded ? '' : `${shown.length} ${viewingSaved ? 'saved' : filters ? 'matching' : 'curated'} ${shown.length === 1 ? 'idea' : 'ideas'}`;
   grid.innerHTML = shown.map(trip => renderCard(trip, trip.routes && (filters ? trip.routes[filters.origin] : Object.values(trip.routes)[0]))).join('');
   updateHearts();
   empty.hidden = shown.length !== 0;
   empty.textContent = shown.length ? '' : viewingSaved ? savedMessage() : local ?
-    'No local ideas match yet. Try any budget, flexible dates, or another mood.' :
+    localLocation?.activities.length ? 'No local ideas match yet. Try any budget, flexible dates, or another mood.' :
+      'No local ideas are listed for this location yet.' :
     'No escapes match this combination yet. Try a higher budget, flexible dates, a different mood, or another starting city.';
 }
 
