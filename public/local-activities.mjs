@@ -1,3 +1,5 @@
+import {localBalticLocations} from './local-baltic-catalogs.mjs';
+
 export const localMoods = [
   ['any', 'Surprise Me'], ['food', 'Food & Markets'], ['culture', 'Art & Culture'],
   ['nature', 'Parks & Outdoors'], ['events', 'Events']
@@ -49,7 +51,8 @@ const localLocations = [
     children: [
       {id: 'Riga', name: 'Riga', kind: 'city', activities: rigaActivities}
     ]
-  }
+  },
+  ...localBalticLocations
 ];
 
 const locationsById = new Map();
