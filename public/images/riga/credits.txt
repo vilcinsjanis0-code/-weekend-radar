@@ -1,12 +1,13 @@
 Weekend Radar: Riga Local Weekend photo credits
 
-The photos were resized and re-encoded as WebP. Each retains its original license.
+The photos were resized and re-encoded as WebP; the route covers were also cropped. Each retains its original license.
 
-vermanes-garden.webp — “Vērmane Garden, Riga. Western part.” by Egilus (CC BY-SA 4.0)
-Source: https://commons.wikimedia.org/wiki/File:V%C4%93rmane_Garden,_Riga._Western_part.jpg
+vermanes-garden.webp — “Vērmanes dārzs ziemā, skats no augšas” by Mārtiņš Bruņenieks (CC BY-SA 4.0)
+Source: https://commons.wikimedia.org/wiki/File:V%C4%93rmanes_d%C4%81rzs_ziem%C4%81,_skats_no_aug%C5%A1as.jpg
 License: https://creativecommons.org/licenses/by-sa/4.0/
 
 lucavsala.webp — “Lucavsala (1)” by Olgerts V (CC BY-SA 4.0)
+This photo shows the recreation area without snow, not winter conditions.
 Source: https://commons.wikimedia.org/wiki/File:Lucavsala_(1).jpg
 License: https://creativecommons.org/licenses/by-sa/4.0/
 
@@ -21,4 +22,16 @@ License: https://creativecommons.org/licenses/by-sa/4.0/
 kalnciema-quarter-market.webp — “Kalnciema Quarter Market” by Андрей Романенко (CC BY-SA 4.0)
 This photo shows the market venue in May 2022, not the December 2026 event.
 Source: https://commons.wikimedia.org/wiki/File:Kalnciema_Quarter_Market.jpg
+License: https://creativecommons.org/licenses/by-sa/4.0/
+
+route-spikeri-quarter.webp — “Spikeri district (Riga)” by Mosbatho (CC BY 4.0)
+Source: https://commons.wikimedia.org/wiki/File:Spikeri_district_(Riga).jpg
+License: https://creativecommons.org/licenses/by/4.0/
+
+route-bastion-hill.webp — “Bastejkalns ziema” by Edgars Košovojs (CC BY-SA 3.0)
+Source: https://commons.wikimedia.org/wiki/File:Bastejkalns_ziema.jpg
+License: https://creativecommons.org/licenses/by-sa/3.0/
+
+route-museum-interior.webp — “Interior of Latvian National Museum of Art” by JIP (CC BY-SA 4.0)
+Source: https://commons.wikimedia.org/wiki/File:Interior_of_Latvian_National_Museum_of_Art.jpg
 License: https://creativecommons.org/licenses/by-sa/4.0/
