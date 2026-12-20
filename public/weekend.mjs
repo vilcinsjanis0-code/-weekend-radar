@@ -1,5 +1,6 @@
 import {findTrips, trips} from './destinations.mjs';
 import {findLocalActivities, getLocalLocation, localActivities, localLocationOptions, localMoods} from './local-activities.mjs';
+import {renderMiniRoutes} from './mini-routes.mjs';
 
 const search = document.getElementById('search');
 const results = document.getElementById('results');
@@ -7,6 +8,7 @@ const resultTitle = document.getElementById('resultTitle');
 const count = document.getElementById('count');
 const chips = document.getElementById('chips');
 const grid = document.getElementById('grid');
+const miniRoutes = document.getElementById('mini-routes');
 const empty = document.getElementById('empty');
 const toast = document.getElementById('toast');
 const modes = document.getElementById('modes');
@@ -129,6 +131,7 @@ function render() {
     filters ? `Escapes from ${filters.origin}` : 'Escapes worth the trip';
   count.textContent = viewingSaved && !favoritesLoaded ? '' : `${shown.length} ${viewingSaved ? 'saved' : filters ? 'matching' : 'curated'} ${shown.length === 1 ? 'idea' : 'ideas'}`;
   grid.innerHTML = shown.map(trip => renderCard(trip, trip.routes && (filters ? trip.routes[filters.origin] : Object.values(trip.routes)[0]))).join('');
+  renderMiniRoutes(miniRoutes, local && filters?.origin === 'Riga');
   updateHearts();
   empty.hidden = shown.length !== 0;
   empty.textContent = shown.length ? '' : viewingSaved ? savedMessage() : local ?
