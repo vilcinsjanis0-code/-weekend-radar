@@ -5,8 +5,10 @@ import {drizzle} from 'drizzle-orm/netlify-db';
 import {favorites} from '../../db/schema.ts';
 import {trips} from '../../public/destinations.mjs';
 import {localActivities} from '../../public/local-activities.mjs';
+import {affiliateClickPath, handleAffiliateClick} from './affiliate-click.mjs';
 
-export const config = {path: '/api/favorites'};
+export const config = {path: ['/api/favorites', '/api/affiliate/click/:placementId']};
+const [favoritesPath] = config.path;
 
 const allowedIds = new Set([...trips, ...localActivities].map(listing => listing.id));
 const cookieName = 'weekend_radar_visitor';
@@ -21,8 +23,16 @@ function respond(data, status = 200, headers = {}) {
   return Response.json(data, {status, headers: {'Cache-Control': 'private, no-store', ...headers}});
 }
 
-export default async function handleFavorites(request) {
-  if (new URL(request.url).pathname !== config.path) return respond({error: 'Not found'}, 404);
+export default function handleRequest(request) {
+  const pathname = new URL(request.url).pathname;
+  if (pathname === favoritesPath) return handleFavorites(request);
+  if (pathname.startsWith(affiliateClickPath)) {
+    return handleAffiliateClick(request, pathname.slice(affiliateClickPath.length), database);
+  }
+  return respond({error: 'Not found'}, 404);
+}
+
+async function handleFavorites(request) {
   const cookie = request.headers.get('cookie')?.split(';').map(part => part.trim())
     .find(part => part.startsWith(`${cookieName}=`))?.slice(cookieName.length + 1);
   const visitorId = uuidPattern.test(cookie || '') ? cookie : null;
