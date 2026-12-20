@@ -22,6 +22,18 @@ A mobile-first, Telegram-compatible prototype for curated weekend escapes from R
 ## Preview locally
 Run `npm install` and `netlify dev --port 8889` on Node.js 24 or newer. Search runs entirely in the browser, with no travel APIs. Favorites use Netlify Database and a browser cookie, without needing an account. Favorites require the database schema, which Netlify applies automatically on deploy. Internet access is required for the existing remote photos and outbound partner pages.
 
+## Affiliate database foundation
+
+The affiliate migrations add the schema and six City Escape registry entries. They do not create partners, offers, placements, or clicks. Netlify applies the schema migration before the registry seed. The seed leaves existing registry rows unchanged, including retired targets. For subsequent changes, keep the static destination IDs and registry in sync and add a new migration without editing an applied one.
+
+Before enabling any future affiliate writer or redirect:
+
+- Normalize approved hosts by trimming outer ASCII spaces, lowercasing, validating DNS labels (ASCII or valid Punycode), and deduplicating and sorting. Reject empty entries, IPs and alternate numeric IP forms, wildcards, trailing dots, ports, user info, and non-host text. Parse outbound URLs with the WHATWG URL parser, allowing only absolute HTTPS with an omitted port or literal `:443`. Reject raw whitespace, control characters and backslashes, and reject user info or escapes in the authority. Require the parsed hostname to round-trip to the normalized authority host and match an approved hostname exactly. Database checks guard stored shape; they do not perform runtime URL parsing or authorize a host across tables.
+- Require category `stay`, `activity`, or `transport` and source `manual` or `api`; a supplied external ID is opaque and case-sensitive, with no blank values, controls, or leading/trailing whitespace. Require an explicit offset or `Z` when accepting timestamp input. Resolve offer eligibility at one server time with an inclusive start and exclusive end; a null endpoint is unbounded. Outside the window, do not redirect or record a click.
+- Count only eligible `GET` redirects; skip known crawlers, prefetch and prerender traffic. For a hard cap of 60 clicks per placement per rolling minute, lock the placement row with `SELECT ... FOR UPDATE` in a `READ COMMITTED` transaction. After acquiring the lock, use a separate statement to capture the current database time and count up to 60 recent rows using `(placement_id, clicked_at)`. Insert with that same timestamp only below the cap, then commit. All click writers must take the same lock; a count and insert outside one transaction is not a hard cap. Do not record personal identifiers.
+
+For the planned 90-day retention policy, run a daily maintenance job that fixes a cutoff at database time minus `interval '2160 hours'`. In each short transaction, select up to 1,000 older event IDs ordered by `clicked_at`, then delete only those IDs. Use the time index, commit each batch, and stop when a batch is empty or the job's time budget is reached. Record only aggregate deletion counts and alert on purge failures. No redirect or scheduler is implemented in this phase.
+
 ## Connect to Telegram
 1. Create a bot with `@BotFather`.
 2. Host this folder on an HTTPS static host (e.g. Cloudflare Pages, Netlify or Vercel).

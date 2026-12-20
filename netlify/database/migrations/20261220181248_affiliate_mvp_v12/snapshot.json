@@ -1,0 +1,716 @@
+{
+  "version": "8",
+  "dialect": "postgres",
+  "id": "ecad1603-8bef-4c2b-836c-8c704454cb2e",
+  "prevIds": [
+    "a224d11d-04a7-4a53-9e06-42ed1212188e"
+  ],
+  "ddl": [
+    {
+      "isRlsEnabled": false,
+      "name": "catalog_targets",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": false,
+      "name": "click_events",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": false,
+      "name": "favorites",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": false,
+      "name": "offer_placements",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": false,
+      "name": "offers",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": false,
+      "name": "partners",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "kind",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "catalog_targets"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "catalog_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "catalog_targets"
+    },
+    {
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "name": "active",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "catalog_targets"
+    },
+    {
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "always",
+        "name": "click_events_id_seq",
+        "increment": "1",
+        "startWith": "1",
+        "minValue": "1",
+        "maxValue": "9223372036854775807",
+        "cache": 1,
+        "cycle": false
+      },
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "click_events"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "placement_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "click_events"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "clicked_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "click_events"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "visitor_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "favorites"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "destination_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "favorites"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "offer_placements"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "offer_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "offer_placements"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "catalog_kind",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "offer_placements"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "catalog_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "offer_placements"
+    },
+    {
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "name": "active",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "offer_placements"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "partner_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "label",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "target_url",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "category",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "source",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "external_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "valid_from",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "valid_to",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "name": "active",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "partners"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "slug",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "partners"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "name",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "partners"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 1,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "allowed_hosts",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "partners"
+    },
+    {
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "name": "active",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "partners"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "placement_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "clicked_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "click_events_placement_time_idx",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "click_events"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "clicked_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "click_events_time_idx",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "click_events"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "offer_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "offer_placements_offer_id_idx",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "offer_placements"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "partner_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "offers_partner_id_idx",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        "placement_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "offer_placements",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "name": "click_events_placement_fk",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "click_events"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        "offer_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "offers",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "name": "offer_placements_offer_fk",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "offer_placements"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        "catalog_kind",
+        "catalog_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "catalog_targets",
+      "columnsTo": [
+        "kind",
+        "catalog_id"
+      ],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "name": "offer_placements_catalog_target_fk",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "offer_placements"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        "partner_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "partners",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "RESTRICT",
+      "onDelete": "RESTRICT",
+      "name": "offers_partner_fk",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "columns": [
+        "kind",
+        "catalog_id"
+      ],
+      "nameExplicit": false,
+      "name": "catalog_targets_pkey",
+      "entityType": "pks",
+      "schema": "public",
+      "table": "catalog_targets"
+    },
+    {
+      "columns": [
+        "visitor_id",
+        "destination_id"
+      ],
+      "nameExplicit": false,
+      "name": "favorites_pkey",
+      "entityType": "pks",
+      "schema": "public",
+      "table": "favorites"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "click_events_pkey",
+      "schema": "public",
+      "table": "click_events",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "offer_placements_pkey",
+      "schema": "public",
+      "table": "offer_placements",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "offers_pkey",
+      "schema": "public",
+      "table": "offers",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "partners_pkey",
+      "schema": "public",
+      "table": "partners",
+      "entityType": "pks"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        "catalog_kind",
+        "catalog_id",
+        "offer_id"
+      ],
+      "nullsNotDistinct": false,
+      "name": "offer_placements_target_offer_key",
+      "entityType": "uniques",
+      "schema": "public",
+      "table": "offer_placements"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        "slug"
+      ],
+      "nullsNotDistinct": false,
+      "name": "partners_slug_key",
+      "entityType": "uniques",
+      "schema": "public",
+      "table": "partners"
+    },
+    {
+      "value": "\"kind\" = 'city_escape_destination'",
+      "name": "catalog_targets_kind_check",
+      "entityType": "checks",
+      "schema": "public",
+      "table": "catalog_targets"
+    },
+    {
+      "value": "\"category\" IN ('stay', 'activity', 'transport')",
+      "name": "offers_category_check",
+      "entityType": "checks",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "value": "\"source\" IN ('manual', 'api')",
+      "name": "offers_source_check",
+      "entityType": "checks",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "value": "\"external_id\" <> '' AND \"external_id\" !~ '^[[:space:]]|[[:space:]]$|[[:cntrl:]]'",
+      "name": "offers_external_id_check",
+      "entityType": "checks",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "value": "(\"valid_from\" IS NULL OR isfinite(\"valid_from\"))\n    AND (\"valid_to\" IS NULL OR isfinite(\"valid_to\"))\n    AND (\"valid_from\" IS NULL OR \"valid_to\" IS NULL OR \"valid_from\" < \"valid_to\")",
+      "name": "offers_validity_check",
+      "entityType": "checks",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "value": "\"target_url\" COLLATE \"C\" ~* '^https://(?=[a-z0-9.-]{1,253}(:|[/?#]|$))(?![0-9.]+(:|[/?#]|$))([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?[.])+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(:443)?([/?#]|$)'\n    AND \"target_url\" !~ '[[:space:][:cntrl:]]' AND strpos(\"target_url\", chr(92)) = 0",
+      "name": "offers_target_url_check",
+      "entityType": "checks",
+      "schema": "public",
+      "table": "offers"
+    },
+    {
+      "value": "cardinality(\"allowed_hosts\") > 0\n    AND array_to_json(\"allowed_hosts\")::text COLLATE \"C\" ~ '^\\[\"(?=[a-z0-9.-]{1,253}\")(?![0-9.]+\")([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?[.])+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\"(,\"(?=[a-z0-9.-]{1,253}\")(?![0-9.]+\")([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?[.])+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\")*\\]$'",
+      "name": "partners_allowed_hosts_check",
+      "entityType": "checks",
+      "schema": "public",
+      "table": "partners"
+    }
+  ],
+  "renames": []
+}
