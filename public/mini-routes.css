@@ -1,0 +1,162 @@
+.mini-routes {
+  margin-top: 30px;
+}
+
+.mini-routes-heading {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  margin-bottom: 14px;
+}
+
+.mini-routes-heading p:first-child,
+.mini-route-label {
+  margin: 0;
+  color: #425570;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.mini-routes-heading h2 {
+  margin: 3px 0 4px;
+  font-size: 23px;
+  letter-spacing: -.035em;
+}
+
+.mini-routes-heading p:last-child,
+.mini-routes-note {
+  margin: 0;
+  color: #4c5b70;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.mini-route-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.mini-route {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--card);
+}
+
+.mini-route-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.25;
+  object-fit: cover;
+  background: #dce5f2;
+}
+
+.mini-route-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 15px;
+}
+
+.mini-route h3 {
+  margin: 3px 0 5px;
+  font-size: 18px;
+  line-height: 1.18;
+  letter-spacing: -.035em;
+}
+
+.mini-route-summary,
+.mini-route-stops p,
+.mini-route-note {
+  color: #4c5b70;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.mini-route-summary,
+.mini-route-stops p {
+  margin: 0;
+}
+
+.mini-route-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 12px 0 4px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-route-meta dt {
+  color: #4c5b70;
+  font-size: 11px;
+}
+
+.mini-route-meta dd {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.mini-route-stops {
+  margin: 0 0 12px;
+  padding-left: 21px;
+}
+
+.mini-route-stops li {
+  padding: 8px 0 7px 3px;
+}
+
+.mini-route-stops li + li {
+  border-top: 1px solid var(--line);
+}
+
+.mini-route-stops li::marker {
+  color: #425570;
+  font-weight: 800;
+}
+
+.mini-route-stops a,
+.mini-routes-note a {
+  color: #304cbe;
+  font-weight: 700;
+  text-underline-offset: 2px;
+}
+
+.mini-route-stops a {
+  display: inline-block;
+  padding: 4px 0;
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.mini-route-stops .mini-route-leg {
+  color: #4c5b70;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-route-note {
+  margin: auto 0 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.mini-routes .mini-routes-note {
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+@media (min-width: 680px) {
+  .mini-route-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
