@@ -27,6 +27,7 @@ const filterNames = ['origin', 'budget', 'when', 'vibe'];
 const escapeOptions = Object.fromEntries(filterNames.map(name =>
   [name, Array.from(search.elements[name].options, option => [option.value, option.textContent])]));
 const localOptions = {...escapeOptions, origin: localLocationOptions, budget: [['any', 'Any budget'], ['0', 'Free admission']], vibe: localMoods};
+const offerCategories = [['stay', 'Where to stay'], ['activity', 'Things to do']];
 const remembered = {escape: selectedFilters(), local: {origin: localLocationOptions[0]?.[0] ?? '', budget: 'any', when: 'soon', vibe: 'any'}};
 const listings = [...trips, ...localActivities];
 const dateLabel = new Intl.DateTimeFormat('en-GB', {timeZone: 'UTC', dateStyle: 'medium'});
@@ -83,8 +84,8 @@ function renderCard(trip, range) {
   const cost = local ? (trip.free ? 'Free' : 'Check listing') : `€${range[0]}–${range[1]}`;
   const photo = trip.img ? ` style="background-image:url('${trip.img}')"` : '';
   const dates = trip.dates ? `<p class="detailcopy">Listed dates: ${trip.dates.map(date => dateLabel.format(new Date(date))).join(', ')}</p>` : '';
-  const actions = local ? `<a class="stay" href="${trip.link}" target="_blank" rel="noopener">Check details ↗</a>` :
-    `<a class="stay" href="${trip.stay}" target="_blank" rel="noopener">Find stays ↗</a><a class="things" href="${trip.things}" target="_blank" rel="noopener">Things to do ↗</a>`;
+  const detailsAction = local ? `<div class="actions"><a class="stay" href="${trip.link}" target="_blank" rel="noopener">Check details ↗</a></div>` :
+    `<p class="affiliate-status" role="status"></p><div class="affiliate-offers" data-catalog-id="${trip.id}"></div>`;
   return `<article class="trip">
     <div class="trip-summary">
       <div class="photo"${photo}>
@@ -100,9 +101,53 @@ function renderCard(trip, range) {
     </div>
     <div class="details" id="d-${trip.id}" hidden>
       <p class="detailcopy">${trip.why}</p>
-      ${dates}<div class="actions">${actions}</div>
+      ${dates}${detailsAction}
     </div>
   </article>`;
+}
+
+async function loadAffiliateOffers(container) {
+  if (container.getAttribute('aria-busy') === 'true') return;
+  const status = container.previousElementSibling;
+  container.setAttribute('aria-busy', 'true');
+  container.replaceChildren();
+  status.textContent = 'Loading partner offers…';
+
+  try {
+    const catalogId = encodeURIComponent(container.dataset.catalogId);
+    const response = await fetch(`/api/affiliate/offers/city_escape_destination/${catalogId}`);
+    if (!response.ok) throw new Error('Affiliate offers unavailable');
+    const {offers} = await response.json();
+
+    for (const [category, title] of offerCategories) {
+      const matching = offers.filter(offer => offer.category === category);
+      if (!matching.length) continue;
+
+      const section = document.createElement('section');
+      const heading = document.createElement('h4');
+      heading.textContent = title;
+      const list = document.createElement('ul');
+      for (const {placementId, label, partnerName} of matching) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = `/api/affiliate/click/${encodeURIComponent(placementId)}`;
+        link.target = '_blank';
+        link.rel = 'sponsored noopener';
+        const partner = document.createElement('span');
+        partner.textContent = partnerName;
+        link.append(document.createTextNode(label), partner);
+        item.append(link);
+        list.append(item);
+      }
+      section.append(heading, list);
+      container.append(section);
+    }
+    status.textContent = '';
+  } catch {
+    status.textContent = 'Partner offers couldn’t load.';
+  } finally {
+    container.removeAttribute('aria-busy');
+  }
 }
 
 function updateHearts() {
@@ -251,6 +296,8 @@ grid.addEventListener('click', event => {
   more.textContent = expanded ? 'Show less −' : `Explore this ${more.dataset.more} +`;
   const destination = more.closest('.trip').querySelector('h3').textContent;
   more.setAttribute('aria-label', expanded ? `Show less about ${destination}` : `Explore ${destination}`);
+  const affiliateOffers = details.querySelector('.affiliate-offers');
+  if (expanded && affiliateOffers) void loadAffiliateOffers(affiliateOffers);
 });
 
 function initializeTelegram() {
