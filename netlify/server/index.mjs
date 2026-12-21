@@ -1,14 +1,19 @@
 import {randomUUID} from 'node:crypto';
 import {getDatabase} from '@netlify/database';
-import {and, eq} from 'drizzle-orm';
+import {and, eq, gt, inArray, isNull, lte, or, sql} from 'drizzle-orm';
 import {drizzle} from 'drizzle-orm/netlify-db';
-import {favorites} from '../../db/schema.ts';
+import {catalogTargets, favorites, offerPlacements, offers, partners} from '../../db/schema.ts';
 import {trips} from '../../public/destinations.mjs';
 import {localActivities} from '../../public/local-activities.mjs';
 import {affiliateClickPath, handleAffiliateClick} from './affiliate-click.mjs';
 
-export const config = {path: ['/api/favorites', '/api/affiliate/click/:placementId']};
+export const config = {path: [
+  '/api/favorites',
+  '/api/affiliate/click/:placementId',
+  '/api/affiliate/offers/city_escape_destination/:catalogId'
+]};
 const [favoritesPath] = config.path;
+const affiliateOffersPath = '/api/affiliate/offers/city_escape_destination/';
 
 const allowedIds = new Set([...trips, ...localActivities].map(listing => listing.id));
 const cookieName = 'weekend_radar_visitor';
@@ -29,7 +34,42 @@ export default function handleRequest(request) {
   if (pathname.startsWith(affiliateClickPath)) {
     return handleAffiliateClick(request, pathname.slice(affiliateClickPath.length), database);
   }
+  if (pathname.startsWith(affiliateOffersPath)) {
+    const catalogId = pathname.slice(affiliateOffersPath.length);
+    if (/^[a-z0-9-]+$/.test(catalogId)) return handleAffiliateOffers(request, catalogId);
+  }
   return respond({error: 'Not found'}, 404);
+}
+
+async function handleAffiliateOffers(request, catalogId) {
+  if (request.method !== 'GET') return respond({error: 'Method not allowed'}, 405, {Allow: 'GET'});
+
+  try {
+    const time = sql`statement_timestamp()`;
+    const eligibleOffers = await database().select({
+      placementId: offerPlacements.id,
+      label: offers.label,
+      category: offers.category,
+      partnerName: partners.name
+    }).from(offerPlacements)
+      .innerJoin(offers, eq(offerPlacements.offerId, offers.id))
+      .innerJoin(partners, eq(offers.partnerId, partners.id))
+      .innerJoin(catalogTargets, and(
+        eq(offerPlacements.catalogKind, catalogTargets.kind),
+        eq(offerPlacements.catalogId, catalogTargets.catalogId)
+      ))
+      .where(and(
+        eq(offerPlacements.catalogKind, 'city_escape_destination'), eq(offerPlacements.catalogId, catalogId),
+        eq(catalogTargets.active, true), eq(offerPlacements.active, true),
+        eq(offers.active, true), eq(partners.active, true),
+        inArray(offers.category, ['stay', 'activity']),
+        or(isNull(offers.validFrom), lte(offers.validFrom, time)),
+        or(isNull(offers.validTo), gt(offers.validTo, time))
+      ));
+    return respond({offers: eligibleOffers});
+  } catch {
+    return respond({error: 'Affiliate offers are temporarily unavailable'}, 503);
+  }
 }
 
 async function handleFavorites(request) {
